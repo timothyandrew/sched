@@ -1,0 +1,17 @@
+[package]
+name = "sched"
+version = "0.1.0"
+edition = "2021"
+description = "Schedule Google Calendar events from clipboard, stdin, or arguments via the claude CLI"
+
+[[bin]]
+name = "s"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+arboard = "3"
+chrono = "0.4"
+clap = { version = "4", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+tempfile = "3"
