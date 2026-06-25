@@ -68,15 +68,28 @@ fn run() -> Result<()> {
         }
     }
 
-    cmd.arg(&prompt);
+    // The prompt is sent via stdin rather than as a trailing argument: claude's
+    // --allowedTools / --add-dir flags are variadic and would otherwise swallow
+    // a positional prompt as another value.
+    cmd.stdin(std::process::Stdio::piped());
 
     if args.verbose {
         eprintln!("sched: running {}", render_command(&cmd));
+        eprintln!("sched: prompt (via stdin):\n{prompt}");
     }
 
-    let status = cmd
-        .status()
+    let mut child = cmd
+        .spawn()
         .context("failed to run `claude` (is it installed and on PATH?)")?;
+
+    child
+        .stdin
+        .take()
+        .context("failed to open claude stdin")?
+        .write_all(prompt.as_bytes())
+        .context("failed to write prompt to claude stdin")?;
+
+    let status = child.wait().context("failed to wait for claude")?;
 
     // Keep the temp image alive until claude has finished, then drop it.
     drop(input);
